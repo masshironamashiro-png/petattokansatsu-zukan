@@ -1,0 +1,581 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>かんさつスタンプ図鑑</title>
+  <!-- 読みやすく温かみのある日本語フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-paper: #FDFBF4;
+      --card-bg: #FFFFFF;
+      --forest-green: #3E7B53;
+      --forest-dark: #2B593B;
+      --leaf-green: #6BB36B;
+      --leaf-light: #EAF5EA;
+      --amber-accent: #E59A3C;
+      --amber-light: #FFF5E6;
+      --wood-brown: #8B6B4A;
+      --border-soft: #DFD5C0;
+      --text-main: #3B352E;
+      --text-sub: #756B5E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background-color: #EFECE2;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* スマホ幅に最適化されたメインコンテナ */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(#E5DEC9 1px, transparent 1px);
+      background-size: 18px 18px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 24px rgba(59, 53, 46, 0.12);
+      padding-bottom: 88px;
+    }
+
+    /* 図鑑ヘッダー */
+    .zukan-header {
+      background: linear-gradient(135deg, #3E7B53 0%, #4F9467 100%);
+      color: #FFFFFF;
+      border-bottom: 4px solid #2B593B;
+      border-radius: 0 0 22px 22px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 4px 10px rgba(62, 123, 83, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    /* 横スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 図鑑カード風スタイル */
+    .zukan-card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 #E5DEC9;
+      transition: transform 0.15s ease;
+    }
+
+    /* スタンプボタン */
+    .stamp-btn {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 3px 0 #E5DEC9;
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stamp-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #E5DEC9;
+    }
+
+    .stamp-btn.selected {
+      transform: translateY(-2px);
+      border-width: 2.5px;
+    }
+
+    /* 各スタンプの選択時カラー */
+    .stamp-genki.selected {
+      background-color: #FFF7E0;
+      border-color: #F2A93B;
+      box-shadow: 0 4px 0 #F2A93B;
+      color: #8A5300;
+    }
+    .stamp-care.selected {
+      background-color: #E6F6FF;
+      border-color: #4DA6E8;
+      box-shadow: 0 4px 0 #4DA6E8;
+      color: #165B8C;
+    }
+    .stamp-discovery.selected {
+      background-color: #FFEBF0;
+      border-color: #EC6A8C;
+      box-shadow: 0 4px 0 #EC6A8C;
+      color: #8F2442;
+    }
+    .stamp-change.selected {
+      background-color: #EAF8EC;
+      border-color: #52B365;
+      box-shadow: 0 4px 0 #52B365;
+      color: #1F632D;
+    }
+    .stamp-rest.selected {
+      background-color: #F2EEFF;
+      border-color: #8E75E6;
+      box-shadow: 0 4px 0 #8E75E6;
+      color: #46328C;
+    }
+    .stamp-worry.selected {
+      background-color: #FFF0E6;
+      border-color: #E87A3E;
+      box-shadow: 0 4px 0 #E87A3E;
+      color: #8C3B10;
+    }
+
+    /* メイン保存ボタン */
+    .primary-action-btn {
+      background: linear-gradient(180deg, #F4A942 0%, #E08A24 100%);
+      color: #FFFFFF;
+      border: 2px solid #C67314;
+      box-shadow: 0 5px 0 #B8680E;
+      border-radius: 9999px;
+      transition: all 0.12s ease;
+    }
+    .primary-action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #B8680E;
+    }
+
+    /* 下部タブナビゲーション */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+      box-shadow: 0 -4px 12px rgba(59, 53, 46, 0.06);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background-color: var(--leaf-light);
+      color: var(--forest-dark);
+    }
+
+    /* 図鑑の固定ナンバープレート風バッジ */
+    .no-badge {
+      background-color: var(--wood-brown);
+      color: #FFFFFF;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      border-radius: 10px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* 観察回数バッジ */
+    .count-badge {
+      background-color: #FFF5E6;
+      color: #B8680E;
+      border: 1.5px solid #E59A3C;
+      font-weight: 900;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* トースト通知アニメーション */
+    @keyframes popIn {
+      0% { transform: translate(-50%, 20px) scale(0.9); opacity: 0; }
+      70% { transform: translate(-50%, -4px) scale(1.03); opacity: 1; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .toast-popup {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #2B593B;
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      z-index: 60;
+      white-space: nowrap;
+      animation: popIn 0.28s ease forwards;
+    }
+
+    /* 削除確認用のインラインバー */
+    .confirm-bar {
+      background-color: #FFF2F0;
+      border: 1.5px solid #F5A398;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ヘッダー -->
+  <header class="zukan-header">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl" aria-hidden="true">📒</span>
+        <div>
+          <h1 class="text-lg font-black tracking-wide leading-tight">かんさつスタンプ図鑑</h1>
+          <p class="text-xs text-green-100 font-medium">きょうの ようすを のこそう！</p>
+        </div>
+      </div>
+      <div class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/30 text-xs font-bold flex items-center gap-1.5">
+        <span>きろく</span>
+        <span id="totalCountBadge" class="bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-black text-sm">0</span>
+        <span>まい</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 px-4 pt-4 pb-6">
+
+    <!-- ========================================== -->
+    <!-- 画面1：きろくする（スタンプ入力画面）      -->
+    <!-- ========================================== -->
+    <section id="view-record" class="space-y-4">
+
+      <!-- ステップ1：観察する対象を選ぶ -->
+      <div class="zukan-card p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <label class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
+            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+            だれ・なにの きろく？
+          </label>
+          <button type="button" id="openAddTargetBtn" class="text-xs font-bold bg-[#FFF5E6] text-[#B8680E] border border-[#E59A3C] px-2.5 py-1 rounded-full active:scale-95 transition">
+            ＋ あたらしくとうろく
+          </button>
+        </div>
+
+        <!-- 対象選択ピルリスト（図鑑番号＋名前） -->
+        <div id="targetSelectBar" class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <!-- ステップ2：しゃしんをとる・えらぶ -->
+      <div class="zukan-card p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
+            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+            きょうの 1まい（しゃしん）
+          </span>
+          <span class="text-xs text-[#756B5E] font-medium">なくてもOK！</span>
+        </div>
+
+        <!-- 写真未選択時のアップロードエリア -->
+        <label id="photoUploadBox" for="photoInput" class="block border-2 border-dashed border-[#C7BCA6] bg-[#FAF7EE] rounded-2xl p-5 text-center cursor-pointer active:bg-[#F2ECE0] transition">
+          <div class="text-3xl mb-1">📷</div>
+          <p class="font-bold text-sm text-[#3B352E]">ここをタップして しゃしんをとる</p>
+          <p class="text-xs text-[#756B5E] mt-0.5">アルバムからも えらべるよ</p>
+        </label>
+        <input type="file" id="photoInput" accept="image/*" class="hidden">
+
+        <!-- 写真プレビュー表示エリア -->
+        <div id="photoPreviewContainer" class="hidden relative mt-1">
+          <img id="photoPreviewImg" src="" alt="選択した写真" class="w-full h-52 object-cover rounded-2xl border-2 border-[#DFD5C0]">
+          <button type="button" id="removePhotoBtn" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm active:scale-95">
+            ✕ しゃしんをけす
+          </button>
+        </div>
+      </div>
+
+      <!-- ステップ3：きょうのスタンプを押す -->
+      <div class="zukan-card p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
+            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
+            きょうの スタンプをおそう！
+          </span>
+          <span class="text-xs text-[#756B5E] font-medium">いくつでもOK</span>
+        </div>
+
+        <div id="stampGrid" class="grid grid-cols-2 gap-2.5">
+          <!-- JSで6種類の共通スタンプを生成 -->
+        </div>
+      </div>
+
+      <!-- ステップ4：ひと言メモ（任意） -->
+      <div class="zukan-card p-4">
+        <label for="memoInput" class="text-sm font-black text-[#2B593B] flex items-center gap-1.5 mb-2">
+          <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">4</span>
+          ひと言メモ
+          <span class="text-xs font-medium text-[#756B5E] ml-1">（かかくてもOK）</span>
+        </label>
+        <textarea id="memoInput" rows="2" placeholder="例：きのうより おおきくなった気がする！おみずをたっぷりあげたよ。" class="w-full rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7EE] p-3 text-sm focus:outline-none focus:border-[#3E7B53] focus:bg-white transition resize-none"></textarea>
+      </div>
+
+      <!-- 図鑑に登録ボタン -->
+      <div class="pt-1 pb-2">
+        <button type="button" id="saveRecordBtn" class="primary-action-btn w-full py-4 text-lg font-black flex items-center justify-center gap-2">
+          <span>✨ ずかんにとうろく！</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 画面2：ずかんを見る（2段フィルター＆一覧）  -->
+    <!-- ========================================== -->
+    <section id="view-zukan" class="hidden space-y-4">
+
+      <!-- 2段式絞り込みフィルターバー -->
+      <div class="zukan-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-[#2B593B] flex items-center gap-1">
+            <span>🔍</span> しぼりこみ
+          </span>
+          <button type="button" id="openAddTargetFromZukanBtn" class="text-xs font-bold text-[#3E7B53] underline">
+            ＋ あたらしくとうろく
+          </button>
+        </div>
+
+        <!-- 上段：種類別フィルター -->
+        <div>
+          <div class="text-[11px] font-bold text-[#756B5E] mb-1">① しゅるいで えらぶ</div>
+          <div id="categoryFilterRow" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+        <!-- 下段：個別対象フィルター（上段の種類に連動） -->
+        <div class="pt-1.5 border-t border-dashed border-[#DFD5C0]">
+          <div class="text-[11px] font-bold text-[#756B5E] mb-1">② なまえ（図鑑ナンバー）で えらぶ</div>
+          <div id="targetFilterRow" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 図鑑カード一覧コンテナ -->
+      <div id="zukanList" class="space-y-4">
+        <!-- JSで記録カードを生成 -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 下部タブナビゲーション -->
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <button type="button" id="tabRecord" class="nav-tab active">
+      <span class="text-xl mb-0.5">✏️</span>
+      <span>きろくする</span>
+    </button>
+    <button type="button" id="tabZukan" class="nav-tab">
+      <span class="text-xl mb-0.5">📖</span>
+      <span>ずかんを見る</span>
+    </button>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- モーダル：あたらしい いきもの・植物の登録    -->
+  <!-- ========================================== -->
+  <div id="addTargetModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-[#FDFBF4] border-2 border-[#DFD5C0] rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#DFD5C0] pb-3">
+        <h2 class="text-base font-black text-[#2B593B] flex items-center gap-1.5">
+          <span>🌱</span> あたらしく とうろくする
+        </h2>
+        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-full bg-[#EFECE2] font-bold text-[#756B5E] flex items-center justify-center">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-[#756B5E] mb-1.5">しゅるいを えらぼう</label>
+        <div id="categorySelector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- JSで5種類のカテゴリーボタンを生成 -->
+        </div>
+      </div>
+
+      <div>
+        <label for="newTargetName" id="newTargetNameLabel" class="block text-xs font-bold text-[#756B5E] mb-1.5">なまえ（例：ミニトマト、アサガオ、ヒマワリ）</label>
+        <input type="text" id="newTargetName" placeholder="例：ミニトマト、アサガオ、ヒマワリ" class="w-full rounded-xl border-2 border-[#DFD5C0] bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#3E7B53]">
+      </div>
+
+      <div class="pt-1 flex gap-2">
+        <button type="button" id="cancelModalBtn" class="flex-1 py-3 rounded-full border-2 border-[#DFD5C0] bg-white font-bold text-sm text-[#756B5E]">
+          やめる
+        </button>
+        <button type="button" id="confirmAddTargetBtn" class="flex-1 py-3 rounded-full bg-[#3E7B53] text-white font-black text-sm shadow-md active:scale-95 transition">
+          とうろくする！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知用コンテナ -->
+  <div id="toastContainer"></div>
+</div>
+
+<script>
+  /**
+   * かんさつスタンプ図鑑 - HTMLプロトタイプ
+   * - 観察対象ごとの固定図鑑番号（No.001, No.002...）を採番・保持
+   * - 2段式絞り込みフィルター（上段：種類別、下段：個別対象）
+   * - 旧バージョンのlocalStorageデータがあっても壊れずに読み込むマイグレーション処理
+   */
+
+  // 1. 観察対象の種類（カテゴリー）5分類
+  const CATEGORIES = [
+    { id: 'plant',  icon: '🌿', label: 'しょくぶつ・はな',         placeholder: '例：ミニトマト、アサガオ、ヒマワリ' },
+    { id: 'small',  icon: '🐞', label: 'ちいさないきもの・むし',   placeholder: '例：カブトムシ、ダンゴムシ、カエル' },
+    { id: 'water',  icon: '🐠', label: 'みずのなかのいきもの',     placeholder: '例：メダカ、きんぎょ、ザリガニ' },
+    { id: 'animal', icon: '🐶', label: 'おおきないきもの・どうぶつ', placeholder: '例：いぬ、ねこ、うさぎ' },
+    { id: 'nature', icon: '🍄', label: 'そのほか・しぜん',         placeholder: '例：キノコ、コケ、きれいな石' }
+  ];
+
+  // 2. 共通スタンプ定義（どんな植物・いきものにも使える6種類）
+  const STAMPS = [
+    { id: 'genki',     icon: '✨', label: 'きょうもげんき',           cssClass: 'stamp-genki',     badgeBg: '#FFF7E0', badgeBorder: '#F2A93B', badgeText: '#8A5300' },
+    { id: 'care',      icon: '💧', label: 'おせわをしたよ',           cssClass: 'stamp-care',      badgeBg: '#E6F6FF', badgeBorder: '#4DA6E8', badgeText: '#165B8C' },
+    { id: 'discovery', icon: '🔍', label: 'はっけんしました！',       cssClass: 'stamp-discovery', badgeBg: '#FFEBF0', badgeBorder: '#EC6A8C', badgeText: '#8F2442' },
+    { id: 'change',    icon: '🌱', label: 'おおきくなった・かわった', cssClass: 'stamp-change',    badgeBg: '#EAF8EC', badgeBorder: '#52B365', badgeText: '#1F632D' },
+    { id: 'rest',      icon: '💤', label: 'のんびり・かくれている',   cssClass: 'stamp-rest',      badgeBg: '#F2EEFF', badgeBorder: '#8E75E6', badgeText: '#46328C' },
+    { id: 'worry',     icon: '💦', label: 'ちょっとしんぱい',         cssClass: 'stamp-worry',     badgeBg: '#FFF0E6', badgeBorder: '#E87A3E', badgeText: '#8C3B10' }
+  ];
+
+  const STORAGE_KEYS = {
+    TARGETS: 'kansatsu_zukan_targets_v1',
+    RECORDS: 'kansatsu_zukan_records_v1'
+  };
+
+  // アプリ全体の状態
+  let state = {
+    targets: [],
+    records: [],
+    selectedTargetId: null,
+    selectedStamps: new Set(),
+    currentPhotoDataUrl: null,
+    // 2段フィルターの状態
+    filterCategoryId: 'all', // 上段：'all' または CATEGORIES の id
+    filterTargetId: 'all',   // 下段：'all' または targets の id
+    newTargetCategoryId: 'plant',
+    confirmDeleteId: null
+  };
+
+  // 固定図鑑番号（1以上の整数）を "001" の3桁ゼロ埋めに整形
+  function formatZukanNo(num) {
+    return String(num).padStart(3, '0');
+  }
+
+  // 旧データのアイコンや形式からカテゴリーを補完するヘルパー
+  function resolveCategory(target) {
+    if (target && target.categoryId) {
+      const found = CATEGORIES.find(c => c.id === target.categoryId);
+      if (found) return found;
+    }
+    const iconMap = {
+      '🌱': 'plant',
+      '🌿': 'plant',
+      '🍅': 'plant',
+      '🪲': 'small',
+      '🐞': 'small',
+      '🐟': 'water',
+      '🐠': 'water',
+      '🐶': 'animal',
+      '🍄': 'nature',
+      '🔍': 'nature'
+    };
+    const mappedId = (target && iconMap[target.icon]) || 'nature';
+    return CATEGORIES.find(c => c.id === mappedId) || CATEGORIES[0];
+  }
+
+  // 初期データ読み込み＆後方互換マイグレーション
+  function initData() {
+    try {
+      const savedTargets = localStorage.getItem(STORAGE_KEYS.TARGETS);
+      const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+
+      if (savedTargets) {
+        const parsedTargets = JSON.parse(savedTargets);
+        if (Array.isArray(parsedTargets) && parsedTargets.length > 0) {
+          // 既存の最大図鑑番号を把握し、番号未設定の旧データにも連番を振る
+          let maxNo = parsedTargets.reduce((max, t) => {
+            const n = Number(t.zukanNo);
+            return Number.isFinite(n) && n > max ? n : max;
+          }, 0);
+
+          state.targets = parsedTargets.map(t => {
+            const cat = resolveCategory(t);
+            let zukanNo = Number(t.zukanNo);
+            if (!Number.isFinite(zukanNo) || zukanNo <= 0) {
+              maxNo += 1;
+              zukanNo = maxNo;
+            }
+            return {
+              id: t.id || ('t_' + Date.now() + '_' + zukanNo),
+              name: t.name || 'かんさつ対象',
+              categoryId: cat.id,
+              icon: t.icon || cat.icon,
+              zukanNo: zukanNo
+            };
+          });
+          saveTargets();
+        }
+      }
+
+      // 対象が空の場合の初期データ登録（No.001 メダカ、No.002 ミニトマト）
+      if (state.targets.length === 0) {
+        state.targets = [
+          { id: 't_medaka', name: 'メダカ',     icon: '🐠', categoryId: 'water', zukanNo: 1 },
+          { id: 't_tomato', name: 'ミニトマト', icon: '🌿', categoryId: 'plant', zukanNo: 2 }
+        ];
+        saveTargets();
+      }
+
+      if (savedRecords) {
+        const parsedRecords = JSON.parse(savedRecords);
+        if (Array.isArray(parsedRecords)) {
+          state.records = parsedRecords.map(r => ({
+            id: r.id || ('rec_' + Date.now()),
+            targetId: r.targetId || state.targets[0].id,
+            createdAt: r.createdAt || new Date().toISOString(),
+            photo: r.photo || null,
+            stamps: Ar
