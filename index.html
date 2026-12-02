@@ -1,29 +1,25 @@
-```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>かんさつスタンプ図鑑</title>
-  <!-- 読みやすく温かみのある日本語フォント -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       --bg-paper: #FDFBF4;
       --card-bg: #FFFFFF;
-      --forest-green: #3E7B53;
+      --forest: #3E7B53;
       --forest-dark: #2B593B;
-      --leaf-green: #6BB36B;
+      --leaf: #6BB36B;
       --leaf-light: #EAF5EA;
-      --amber-accent: #E59A3C;
+      --amber: #E59A3C;
       --amber-light: #FFF5E6;
-      --wood-brown: #8B6B4A;
+      --bark: #8B6B4A;
       --border-soft: #DFD5C0;
-      --text-main: #3B352E;
-      --text-sub: #756B5E;
     }
 
     * {
@@ -32,45 +28,43 @@
     }
 
     body {
-      font-family: 'Zen Maru Gothic', sans-serif;
-      background-color: #EFECE2;
-      color: var(--text-main);
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    /* スマホ幅に最適化されたメインコンテナ */
-    .app-shell {
-      width: 100%;
-      max-width: 480px;
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-paper);
-      background-image: radial-gradient(#E5DEC9 1px, transparent 1px);
-      background-size: 18px 18px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 0 24px rgba(59, 53, 46, 0.12);
+      background-image: radial-gradient(#E5DEC9 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: #2E342E;
+      margin: 0;
       padding-bottom: 88px;
     }
 
-    /* 図鑑ヘッダー */
-    .zukan-header {
-      background: linear-gradient(135deg, #3E7B53 0%, #4F9467 100%);
-      color: #FFFFFF;
-      border-bottom: 4px solid #2B593B;
-      border-radius: 0 0 22px 22px;
-      padding: 14px 16px 16px;
-      box-shadow: 0 4px 10px rgba(62, 123, 83, 0.2);
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
     }
 
-    /* 横スクロールバー非表示 */
+    .zukan-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 rgba(139, 107, 74, 0.12);
+    }
+
+    .stamp-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .stamp-btn:active {
+      transform: scale(0.96);
+    }
+
+    .stamp-btn.is-selected {
+      background-color: var(--leaf-light);
+      border-color: var(--forest);
+      box-shadow: 0 3px 0 var(--forest);
+      transform: translateY(-1px);
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -79,503 +73,896 @@
       scrollbar-width: none;
     }
 
-    /* 図鑑カード風スタイル */
-    .zukan-card {
-      background-color: var(--card-bg);
-      border: 2px solid var(--border-soft);
-      border-radius: 20px;
-      box-shadow: 0 4px 0 #E5DEC9;
-      transition: transform 0.15s ease;
-    }
-
-    /* スタンプボタン */
-    .stamp-btn {
-      background-color: #FFFFFF;
-      border: 2px solid var(--border-soft);
-      border-radius: 16px;
-      box-shadow: 0 3px 0 #E5DEC9;
-      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .stamp-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #E5DEC9;
-    }
-
-    .stamp-btn.selected {
-      transform: translateY(-2px);
-      border-width: 2.5px;
-    }
-
-    /* 各スタンプの選択時カラー */
-    .stamp-genki.selected {
-      background-color: #FFF7E0;
-      border-color: #F2A93B;
-      box-shadow: 0 4px 0 #F2A93B;
-      color: #8A5300;
-    }
-    .stamp-care.selected {
-      background-color: #E6F6FF;
-      border-color: #4DA6E8;
-      box-shadow: 0 4px 0 #4DA6E8;
-      color: #165B8C;
-    }
-    .stamp-discovery.selected {
-      background-color: #FFEBF0;
-      border-color: #EC6A8C;
-      box-shadow: 0 4px 0 #EC6A8C;
-      color: #8F2442;
-    }
-    .stamp-change.selected {
-      background-color: #EAF8EC;
-      border-color: #52B365;
-      box-shadow: 0 4px 0 #52B365;
-      color: #1F632D;
-    }
-    .stamp-rest.selected {
-      background-color: #F2EEFF;
-      border-color: #8E75E6;
-      box-shadow: 0 4px 0 #8E75E6;
-      color: #46328C;
-    }
-    .stamp-worry.selected {
-      background-color: #FFF0E6;
-      border-color: #E87A3E;
-      box-shadow: 0 4px 0 #E87A3E;
-      color: #8C3B10;
-    }
-
-    /* メイン保存ボタン */
-    .primary-action-btn {
-      background: linear-gradient(180deg, #F4A942 0%, #E08A24 100%);
-      color: #FFFFFF;
-      border: 2px solid #C67314;
-      box-shadow: 0 5px 0 #B8680E;
-      border-radius: 9999px;
-      transition: all 0.12s ease;
-    }
-    .primary-action-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #B8680E;
-    }
-
-    /* 下部タブナビゲーション */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 480px;
-      background-color: #FFFFFF;
-      border-top: 2px solid var(--border-soft);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-      z-index: 40;
-      box-shadow: 0 -4px 12px rgba(59, 53, 46, 0.06);
-    }
-
-    .nav-tab {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 8px;
-      border-radius: 16px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      transition: all 0.15s ease;
-    }
-
-    .nav-tab.active {
-      background-color: var(--leaf-light);
-      color: var(--forest-dark);
-    }
-
-    /* 図鑑の固定ナンバープレート風バッジ */
-    .no-badge {
-      background-color: var(--wood-brown);
-      color: #FFFFFF;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      border-radius: 10px;
-      padding: 2px 9px;
-      font-size: 0.78rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    /* 観察回数バッジ */
-    .count-badge {
-      background-color: #FFF5E6;
-      color: #B8680E;
-      border: 1.5px solid #E59A3C;
-      font-weight: 900;
-      border-radius: 10px;
-      padding: 1px 8px;
-      font-size: 0.74rem;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    /* トースト通知アニメーション */
     @keyframes popIn {
-      0% { transform: translate(-50%, 20px) scale(0.9); opacity: 0; }
-      70% { transform: translate(-50%, -4px) scale(1.03); opacity: 1; }
-      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-    }
-    .toast-popup {
-      position: fixed;
-      bottom: 92px;
-      left: 50%;
-      transform: translateX(-50%);
-      background-color: #2B593B;
-      color: #FFFFFF;
-      padding: 12px 22px;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      z-index: 60;
-      white-space: nowrap;
-      animation: popIn 0.28s ease forwards;
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* 削除確認用のインラインバー */
-    .confirm-bar {
-      background-color: #FFF2F0;
-      border: 1.5px solid #F5A398;
-      border-radius: 12px;
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
 <body>
-
-<div class="app-shell">
-  <!-- ヘッダー -->
-  <header class="zukan-header">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl" aria-hidden="true">📒</span>
-        <div>
-          <h1 class="text-lg font-black tracking-wide leading-tight">かんさつスタンプ図鑑</h1>
-          <p class="text-xs text-green-100 font-medium">きょうの ようすを のこそう！</p>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-2 bg-[#FDFBF4]/95 backdrop-blur-sm border-b border-[#EADFC8]">
+      <div class="flex items-center justify-between bg-[#3E7B53] text-white px-4 py-3 rounded-2xl shadow-[0_4px_0_#2B593B]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl leading-none" aria-hidden="true">📒</span>
+          <div>
+            <h1 class="text-lg font-black tracking-wide leading-tight">かんさつスタンプ図鑑</h1>
+            <p class="text-[11px] text-[#D7F0DC]">きょうの ようすを のこそう！</p>
+          </div>
+        </div>
+        <div class="bg-[#2B593B] px-3 py-1.5 rounded-xl text-center border border-[#5B9A70]">
+          <div class="text-[10px] text-[#BFE6C9] leading-none">きろく</div>
+          <div id="headerCount" class="text-sm font-black leading-tight mt-0.5">0 まい</div>
         </div>
       </div>
-      <div class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/30 text-xs font-bold flex items-center gap-1.5">
-        <span>きろく</span>
-        <span id="totalCountBadge" class="bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-black text-sm">0</span>
-        <span>まい</span>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- メインコンテンツ領域 -->
-  <main class="flex-1 px-4 pt-4 pb-6">
+    <!-- メインコンテンツ -->
+    <main id="mainContent" class="px-4 pt-4 space-y-4">
+      <!-- ==================== 記録する画面 ==================== -->
+      <section id="viewRecord" class="space-y-4">
+        <!-- 1. 観察対象の選択 -->
+        <div class="zukan-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="creatureSelect" class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">1</span>
+              だれ・なにの きろく？
+            </label>
+            <button
+              type="button"
+              id="toggleAddCreatureBtn"
+              class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#FFF5E6] text-[#B86B14] border-2 border-[#F3C98B] hover:bg-[#FFE9C7] transition"
+            >
+              ＋ あたらしくとうろく
+            </button>
+          </div>
 
-    <!-- ========================================== -->
-    <!-- 画面1：きろくする（スタンプ入力画面）      -->
-    <!-- ========================================== -->
-    <section id="view-record" class="space-y-4">
+          <select
+            id="creatureSelect"
+            class="w-full px-3.5 py-3 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-base font-bold text-[#2E342E] focus:outline-none focus:border-[#3E7B53]"
+          ></select>
 
-      <!-- ステップ1：観察する対象を選ぶ -->
-      <div class="zukan-card p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <label class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
-            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
-            だれ・なにの きろく？
-          </label>
-          <button type="button" id="openAddTargetBtn" class="text-xs font-bold bg-[#FFF5E6] text-[#B8680E] border border-[#E59A3C] px-2.5 py-1 rounded-full active:scale-95 transition">
-            ＋ あたらしくとうろく
-          </button>
-        </div>
+          <div id="selectedCreatureMeta" class="text-xs text-[#6D6256] flex items-center justify-between px-1"></div>
 
-        <!-- 対象選択ピルリスト（図鑑番号＋名前） -->
-        <div id="targetSelectBar" class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-          <!-- JSで動的生成 -->
-        </div>
-      </div>
+          <!-- 新しい観察対象を追加するフォーム -->
+          <div id="addCreaturePanel" class="hidden pt-3 border-t-2 border-dashed border-[#E8DEC8] space-y-3">
+            <div class="text-xs font-bold text-[#8B6B4A]">あたらしい いきもの・しょくぶつを とうろく</div>
 
-      <!-- ステップ2：しゃしんをとる・えらぶ -->
-      <div class="zukan-card p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
-            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
-            きょうの 1まい（しゃしん）
-          </span>
-          <span class="text-xs text-[#756B5E] font-medium">なくてもOK！</span>
-        </div>
+            <div>
+              <div class="text-[11px] font-bold text-[#6D6256] mb-1.5">しゅるいを えらぼう</div>
+              <div id="categoryPicker" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
 
-        <!-- 写真未選択時のアップロードエリア -->
-        <label id="photoUploadBox" for="photoInput" class="block border-2 border-dashed border-[#C7BCA6] bg-[#FAF7EE] rounded-2xl p-5 text-center cursor-pointer active:bg-[#F2ECE0] transition">
-          <div class="text-3xl mb-1">📷</div>
-          <p class="font-bold text-sm text-[#3B352E]">ここをタップして しゃしんをとる</p>
-          <p class="text-xs text-[#756B5E] mt-0.5">アルバムからも えらべるよ</p>
-        </label>
-        <input type="file" id="photoInput" accept="image/*" class="hidden">
+            <div>
+              <label for="newCreatureName" class="block text-[11px] font-bold text-[#6D6256] mb-1">なまえ</label>
+              <input
+                type="text"
+                id="newCreatureName"
+                maxlength="20"
+                placeholder="例：メダカ、ミニトマト、カブトムシ"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#DFD5C0] bg-white text-sm font-bold focus:outline-none focus:border-[#3E7B53]"
+              />
+            </div>
 
-        <!-- 写真プレビュー表示エリア -->
-        <div id="photoPreviewContainer" class="hidden relative mt-1">
-          <img id="photoPreviewImg" src="" alt="選択した写真" class="w-full h-52 object-cover rounded-2xl border-2 border-[#DFD5C0]">
-          <button type="button" id="removePhotoBtn" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm active:scale-95">
-            ✕ しゃしんをけす
-          </button>
-        </div>
-      </div>
-
-      <!-- ステップ3：きょうのスタンプを押す -->
-      <div class="zukan-card p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-sm font-black text-[#2B593B] flex items-center gap-1.5">
-            <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
-            きょうの スタンプをおそう！
-          </span>
-          <span class="text-xs text-[#756B5E] font-medium">いくつでもOK</span>
-        </div>
-
-        <div id="stampGrid" class="grid grid-cols-2 gap-2.5">
-          <!-- JSで6種類の共通スタンプを生成 -->
-        </div>
-      </div>
-
-      <!-- ステップ4：ひと言メモ（任意） -->
-      <div class="zukan-card p-4">
-        <label for="memoInput" class="text-sm font-black text-[#2B593B] flex items-center gap-1.5 mb-2">
-          <span class="bg-[#3E7B53] text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">4</span>
-          ひと言メモ
-          <span class="text-xs font-medium text-[#756B5E] ml-1">（かかくてもOK）</span>
-        </label>
-        <textarea id="memoInput" rows="2" placeholder="例：きのうより おおきくなった気がする！おみずをたっぷりあげたよ。" class="w-full rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7EE] p-3 text-sm focus:outline-none focus:border-[#3E7B53] focus:bg-white transition resize-none"></textarea>
-      </div>
-
-      <!-- 図鑑に登録ボタン -->
-      <div class="pt-1 pb-2">
-        <button type="button" id="saveRecordBtn" class="primary-action-btn w-full py-4 text-lg font-black flex items-center justify-center gap-2">
-          <span>✨ ずかんにとうろく！</span>
-        </button>
-      </div>
-
-    </section>
-
-    <!-- ========================================== -->
-    <!-- 画面2：ずかんを見る（2段フィルター＆一覧）  -->
-    <!-- ========================================== -->
-    <section id="view-zukan" class="hidden space-y-4">
-
-      <!-- 2段式絞り込みフィルターバー -->
-      <div class="zukan-card p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-[#2B593B] flex items-center gap-1">
-            <span>🔍</span> しぼりこみ
-          </span>
-          <button type="button" id="openAddTargetFromZukanBtn" class="text-xs font-bold text-[#3E7B53] underline">
-            ＋ あたらしくとうろく
-          </button>
-        </div>
-
-        <!-- 上段：種類別フィルター -->
-        <div>
-          <div class="text-[11px] font-bold text-[#756B5E] mb-1">① しゅるいで えらぶ</div>
-          <div id="categoryFilterRow" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <!-- JSで動的生成 -->
+            <div class="flex gap-2">
+              <button
+                type="button"
+                id="saveCreatureBtn"
+                class="flex-1 py-2.5 rounded-xl bg-[#3E7B53] text-white font-bold text-sm shadow-[0_3px_0_#2B593B] active:translate-y-0.5 transition"
+              >
+                とうろくする
+              </button>
+              <button
+                type="button"
+                id="cancelCreatureBtn"
+                class="px-4 py-2.5 rounded-xl bg-[#F2EDE2] text-[#6D6256] font-bold text-sm"
+              >
+                やめる
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- 下段：個別対象フィルター（上段の種類に連動） -->
-        <div class="pt-1.5 border-t border-dashed border-[#DFD5C0]">
-          <div class="text-[11px] font-bold text-[#756B5E] mb-1">② なまえ（図鑑ナンバー）で えらぶ</div>
-          <div id="targetFilterRow" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <!-- JSで動的生成 -->
+        <!-- 2. 写真の選択・撮影 -->
+        <div class="zukan-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">2</span>
+              きょうの 1まい（しゃしん）
+            </span>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">なくてもOK！</span>
+          </div>
+
+          <input
+            type="file"
+            id="photoInput"
+            accept="image/*"
+            class="hidden"
+          />
+
+          <div
+            id="photoDropArea"
+            class="relative border-2 border-dashed border-[#C9B99A] bg-[#FAF7F0] rounded-2xl p-5 text-center cursor-pointer hover:border-[#3E7B53] hover:bg-[#F3F9F4] transition"
+          >
+            <div id="photoPlaceholder" class="space-y-1.5 py-2">
+              <div class="text-3xl" aria-hidden="true">📷</div>
+              <div class="text-sm font-bold text-[#3E7B53]">ここをタップして しゃしんを とる</div>
+              <div class="text-xs text-[#7D7265]">アルバムからも えらべるよ</div>
+            </div>
+
+            <div id="photoPreviewWrap" class="hidden space-y-2.5">
+              <img
+                id="photoPreviewImg"
+                alt="えらんだしゃしんのプレビュー"
+                class="w-full max-h-64 object-cover rounded-xl border-2 border-[#DFD5C0] mx-auto"
+              />
+              <div class="flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  id="changePhotoBtn"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-[#D5C9B1] text-[#4A433B]"
+                >
+                  とりなおす・かえる
+                </button>
+                <button
+                  type="button"
+                  id="removePhotoBtn"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#FFF0EE] border border-[#F5C2BA] text-[#C0392B]"
+                >
+                  しゃしんを けす
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 図鑑カード一覧コンテナ -->
-      <div id="zukanList" class="space-y-4">
-        <!-- JSで記録カードを生成 -->
-      </div>
+        <!-- 3. 共通スタンプ -->
+        <div class="zukan-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">3</span>
+              きょうの スタンプを おそう！
+            </span>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">いくつでもOK</span>
+          </div>
 
-    </section>
-
-  </main>
-
-  <!-- 下部タブナビゲーション -->
-  <nav class="bottom-nav" aria-label="メインメニュー">
-    <button type="button" id="tabRecord" class="nav-tab active">
-      <span class="text-xl mb-0.5">✏️</span>
-      <span>きろくする</span>
-    </button>
-    <button type="button" id="tabZukan" class="nav-tab">
-      <span class="text-xl mb-0.5">📖</span>
-      <span>ずかんを見る</span>
-    </button>
-  </nav>
-
-  <!-- ========================================== -->
-  <!-- モーダル：あたらしい いきもの・植物の登録    -->
-  <!-- ========================================== -->
-  <div id="addTargetModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-xs">
-    <div class="bg-[#FDFBF4] border-2 border-[#DFD5C0] rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-[#DFD5C0] pb-3">
-        <h2 class="text-base font-black text-[#2B593B] flex items-center gap-1.5">
-          <span>🌱</span> あたらしく とうろくする
-        </h2>
-        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-full bg-[#EFECE2] font-bold text-[#756B5E] flex items-center justify-center">✕</button>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-[#756B5E] mb-1.5">しゅるいを えらぼう</label>
-        <div id="categorySelector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <!-- JSで5種類のカテゴリーボタンを生成 -->
+          <div id="stampGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
-      </div>
 
-      <div>
-        <label for="newTargetName" id="newTargetNameLabel" class="block text-xs font-bold text-[#756B5E] mb-1.5">なまえ（例：ミニトマト、アサガオ、ヒマワリ）</label>
-        <input type="text" id="newTargetName" placeholder="例：ミニトマト、アサガオ、ヒマワリ" class="w-full rounded-xl border-2 border-[#DFD5C0] bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#3E7B53]">
-      </div>
+        <!-- 4. ひと言メモ -->
+        <div class="zukan-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="noteInput" class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">4</span>
+              ひとことメモ
+            </label>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">かかなくてもOK</span>
+          </div>
 
-      <div class="pt-1 flex gap-2">
-        <button type="button" id="cancelModalBtn" class="flex-1 py-3 rounded-full border-2 border-[#DFD5C0] bg-white font-bold text-sm text-[#756B5E]">
-          やめる
+          <textarea
+            id="noteInput"
+            rows="3"
+            maxlength="240"
+            placeholder="例：きのうより おおきくなった気がする！おみずを たっぷりあげたよ。"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm leading-relaxed focus:outline-none focus:border-[#3E7B53] focus:bg-white"
+          ></textarea>
+          <div class="text-right text-[11px] text-[#8A7F72]">
+            <span id="noteCharCount">0</span> / 240
+          </div>
+        </div>
+
+        <!-- 登録ボタン -->
+        <button
+          type="button"
+          id="saveRecordBtn"
+          class="w-full py-4 rounded-2xl bg-[#E59A3C] hover:bg-[#DC8E2E] text-white font-black text-lg tracking-wide shadow-[0_5px_0_#B8721E] active:translate-y-1 active:shadow-[0_2px_0_#B8721E] transition cursor-pointer"
+        >
+          ✨ ずかんに とうろく！
         </button>
-        <button type="button" id="confirmAddTargetBtn" class="flex-1 py-3 rounded-full bg-[#3E7B53] text-white font-black text-sm shadow-md active:scale-95 transition">
-          とうろくする！
+      </section>
+
+      <!-- ==================== 図鑑一覧画面 ==================== -->
+      <section id="viewZukan" class="hidden space-y-3.5">
+        <!-- 2段式フィルターバー -->
+        <div class="zukan-card p-3 space-y-2.5">
+          <!-- 上段：種類（カテゴリー） -->
+          <div>
+            <div class="text-[11px] font-bold text-[#7D7265] px-1 mb-1">しゅるいで しぼりこみ</div>
+            <div id="categoryFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- 下段：個別対象（生き物・植物） -->
+          <div class="pt-2 border-t border-dashed border-[#EADFC8]">
+            <div class="text-[11px] font-bold text-[#7D7265] px-1 mb-1">いきもの・しょくぶつで しぼりこみ</div>
+            <div id="creatureFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 記録カード一覧 -->
+        <div id="recordsList" class="space-y-3.5"></div>
+
+        <!-- 空の状態 -->
+        <div id="emptyState" class="hidden zukan-card p-8 text-center space-y-3">
+          <div class="text-4xl" aria-hidden="true">🌱</div>
+          <div class="font-bold text-base text-[#3E7B53]">まだ きろくが ないよ</div>
+          <p class="text-xs text-[#7D7265] leading-relaxed">
+            下の「きろくする」ボタンから、<br />
+            きょうの ようすを 1まい のこしてみよう！
+          </p>
+          <button
+            type="button"
+            id="goRecordFromEmptyBtn"
+            class="mt-1 inline-block px-5 py-2.5 rounded-xl bg-[#3E7B53] text-white font-bold text-sm shadow-[0_3px_0_#2B593B]"
+          >
+            さっそく きろくする
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部ナビゲーション -->
+    <nav class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-sm border-t-2 border-[#E5DEC9]">
+      <div class="max-w-[520px] mx-auto grid grid-cols-2 p-2 gap-2">
+        <button
+          type="button"
+          id="navRecordBtn"
+          class="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#EAF5EA] text-[#2B593B] border-2 border-[#3E7B53] transition"
+        >
+          <span class="text-lg leading-none" aria-hidden="true">✏️</span>
+          <span>きろくする</span>
+        </button>
+        <button
+          type="button"
+          id="navZukanBtn"
+          class="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent transition"
+        >
+          <span class="text-lg leading-none" aria-hidden="true">📖</span>
+          <span>ずかんを見る</span>
         </button>
       </div>
-    </div>
+    </nav>
   </div>
 
-  <!-- トースト通知用コンテナ -->
-  <div id="toastContainer"></div>
-</div>
+  <!-- 登録完了トースト -->
+  <div
+    id="toast"
+    class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 bg-[#2B593B] text-white px-5 py-2.5 rounded-full font-bold text-sm shadow-lg border-2 border-[#8FD19E] whitespace-nowrap"
+  ></div>
 
-<script>
-  /**
-   * かんさつスタンプ図鑑 - HTMLプロトタイプ
-   * - 観察対象ごとの固定図鑑番号（No.001, No.002...）を採番・保持
-   * - 2段式絞り込みフィルター（上段：種類別、下段：個別対象）
-   * - 旧バージョンのlocalStorageデータがあっても壊れずに読み込むマイグレーション処理
-   */
+  <script>
+    const CATEGORIES = [
+      { id: 'plant', label: 'しょくぶつ・はな', emoji: '🌿', placeholder: '例：ミニトマト、アサガオ、ヒマワリ' },
+      { id: 'small', label: 'ちいさないきもの・むし', emoji: '🐞', placeholder: '例：カブトムシ、ダンゴムシ、カエル' },
+      { id: 'water', label: 'みずのなかのいきもの', emoji: '🐠', placeholder: '例：メダカ、きんぎょ、ザリガニ' },
+      { id: 'large', label: 'おおきないきもの・どうぶつ', emoji: '🐶', placeholder: '例：いぬ、ねこ、うさぎ、インコ' },
+      { id: 'nature', label: 'そのほか・しぜん', emoji: '🍄', placeholder: '例：キノコ、コケ、きれいな石' }
+    ];
 
-  // 1. 観察対象の種類（カテゴリー）5分類
-  const CATEGORIES = [
-    { id: 'plant',  icon: '🌿', label: 'しょくぶつ・はな',         placeholder: '例：ミニトマト、アサガオ、ヒマワリ' },
-    { id: 'small',  icon: '🐞', label: 'ちいさないきもの・むし',   placeholder: '例：カブトムシ、ダンゴムシ、カエル' },
-    { id: 'water',  icon: '🐠', label: 'みずのなかのいきもの',     placeholder: '例：メダカ、きんぎょ、ザリガニ' },
-    { id: 'animal', icon: '🐶', label: 'おおきないきもの・どうぶつ', placeholder: '例：いぬ、ねこ、うさぎ' },
-    { id: 'nature', icon: '🍄', label: 'そのほか・しぜん',         placeholder: '例：キノコ、コケ、きれいな石' }
-  ];
+    const STAMPS = [
+      { id: 'genki', label: 'きょうもげんき', emoji: '☀️' },
+      { id: 'osewa', label: 'おせわをしたよ', emoji: '💧' },
+      { id: 'hakken', label: 'はっけんしました！', emoji: '✨' },
+      { id: 'seichou', label: 'おおきくなった・かわった', emoji: '🌱' },
+      { id: 'kakure', label: 'のんびり・かくれている', emoji: '🍃' },
+      { id: 'shinpai', label: 'ちょっとしんぱい', emoji: '😟' }
+    ];
 
-  // 2. 共通スタンプ定義（どんな植物・いきものにも使える6種類）
-  const STAMPS = [
-    { id: 'genki',     icon: '✨', label: 'きょうもげんき',           cssClass: 'stamp-genki',     badgeBg: '#FFF7E0', badgeBorder: '#F2A93B', badgeText: '#8A5300' },
-    { id: 'care',      icon: '💧', label: 'おせわをしたよ',           cssClass: 'stamp-care',      badgeBg: '#E6F6FF', badgeBorder: '#4DA6E8', badgeText: '#165B8C' },
-    { id: 'discovery', icon: '🔍', label: 'はっけんしました！',       cssClass: 'stamp-discovery', badgeBg: '#FFEBF0', badgeBorder: '#EC6A8C', badgeText: '#8F2442' },
-    { id: 'change',    icon: '🌱', label: 'おおきくなった・かわった', cssClass: 'stamp-change',    badgeBg: '#EAF8EC', badgeBorder: '#52B365', badgeText: '#1F632D' },
-    { id: 'rest',      icon: '💤', label: 'のんびり・かくれている',   cssClass: 'stamp-rest',      badgeBg: '#F2EEFF', badgeBorder: '#8E75E6', badgeText: '#46328C' },
-    { id: 'worry',     icon: '💦', label: 'ちょっとしんぱい',         cssClass: 'stamp-worry',     badgeBg: '#FFF0E6', badgeBorder: '#E87A3E', badgeText: '#8C3B10' }
-  ];
+    const STORAGE_KEY_CREATURES = 'kansatsu_zukan_creatures_v2';
+    const STORAGE_KEY_RECORDS = 'kansatsu_zukan_records_v2';
+    const LEGACY_STORAGE_KEY = 'kansatsu_zukan_records_v1';
 
-  const STORAGE_KEYS = {
-    TARGETS: 'kansatsu_zukan_targets_v1',
-    RECORDS: 'kansatsu_zukan_records_v1'
-  };
+    let creatures = [];
+    let records = [];
+    let selectedStamps = new Set();
+    let currentPhotoDataUrl = null;
+    let selectedNewCategory = CATEGORIES[0].id;
+    let activeCategoryFilter = 'ALL';
+    let activeCreatureFilter = 'ALL';
 
-  // アプリ全体の状態
-  let state = {
-    targets: [],
-    records: [],
-    selectedTargetId: null,
-    selectedStamps: new Set(),
-    currentPhotoDataUrl: null,
-    // 2段フィルターの状態
-    filterCategoryId: 'all', // 上段：'all' または CATEGORIES の id
-    filterTargetId: 'all',   // 下段：'all' または targets の id
-    newTargetCategoryId: 'plant',
-    confirmDeleteId: null
-  };
-
-  // 固定図鑑番号（1以上の整数）を "001" の3桁ゼロ埋めに整形
-  function formatZukanNo(num) {
-    return String(num).padStart(3, '0');
-  }
-
-  // 旧データのアイコンや形式からカテゴリーを補完するヘルパー
-  function resolveCategory(target) {
-    if (target && target.categoryId) {
-      const found = CATEGORIES.find(c => c.id === target.categoryId);
-      if (found) return found;
-    }
-    const iconMap = {
-      '🌱': 'plant',
-      '🌿': 'plant',
-      '🍅': 'plant',
-      '🪲': 'small',
-      '🐞': 'small',
-      '🐟': 'water',
-      '🐠': 'water',
-      '🐶': 'animal',
-      '🍄': 'nature',
-      '🔍': 'nature'
+    const el = {
+      headerCount: document.getElementById('headerCount'),
+      viewRecord: document.getElementById('viewRecord'),
+      viewZukan: document.getElementById('viewZukan'),
+      navRecordBtn: document.getElementById('navRecordBtn'),
+      navZukanBtn: document.getElementById('navZukanBtn'),
+      creatureSelect: document.getElementById('creatureSelect'),
+      selectedCreatureMeta: document.getElementById('selectedCreatureMeta'),
+      toggleAddCreatureBtn: document.getElementById('toggleAddCreatureBtn'),
+      addCreaturePanel: document.getElementById('addCreaturePanel'),
+      categoryPicker: document.getElementById('categoryPicker'),
+      newCreatureName: document.getElementById('newCreatureName'),
+      saveCreatureBtn: document.getElementById('saveCreatureBtn'),
+      cancelCreatureBtn: document.getElementById('cancelCreatureBtn'),
+      photoInput: document.getElementById('photoInput'),
+      photoDropArea: document.getElementById('photoDropArea'),
+      photoPlaceholder: document.getElementById('photoPlaceholder'),
+      photoPreviewWrap: document.getElementById('photoPreviewWrap'),
+      photoPreviewImg: document.getElementById('photoPreviewImg'),
+      changePhotoBtn: document.getElementById('changePhotoBtn'),
+      removePhotoBtn: document.getElementById('removePhotoBtn'),
+      stampGrid: document.getElementById('stampGrid'),
+      noteInput: document.getElementById('noteInput'),
+      noteCharCount: document.getElementById('noteCharCount'),
+      saveRecordBtn: document.getElementById('saveRecordBtn'),
+      categoryFilterBar: document.getElementById('categoryFilterBar'),
+      creatureFilterBar: document.getElementById('creatureFilterBar'),
+      recordsList: document.getElementById('recordsList'),
+      emptyState: document.getElementById('emptyState'),
+      goRecordFromEmptyBtn: document.getElementById('goRecordFromEmptyBtn'),
+      toast: document.getElementById('toast')
     };
-    const mappedId = (target && iconMap[target.icon]) || 'nature';
-    return CATEGORIES.find(c => c.id === mappedId) || CATEGORIES[0];
-  }
 
-  // 初期データ読み込み＆後方互換マイグレーション
-  function initData() {
-    try {
-      const savedTargets = localStorage.getItem(STORAGE_KEYS.TARGETS);
-      const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+    function getCategoryInfo(categoryId) {
+      return CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[CATEGORIES.length - 1];
+    }
 
-      if (savedTargets) {
-        const parsedTargets = JSON.parse(savedTargets);
-        if (Array.isArray(parsedTargets) && parsedTargets.length > 0) {
-          // 既存の最大図鑑番号を把握し、番号未設定の旧データにも連番を振る
-          let maxNo = parsedTargets.reduce((max, t) => {
-            const n = Number(t.zukanNo);
-            return Number.isFinite(n) && n > max ? n : max;
-          }, 0);
+    function formatZukanNumber(num) {
+      return 'No.' + String(num).padStart(3, '0');
+    }
 
-          state.targets = parsedTargets.map(t => {
-            const cat = resolveCategory(t);
-            let zukanNo = Number(t.zukanNo);
-            if (!Number.isFinite(zukanNo) || zukanNo <= 0) {
-              maxNo += 1;
-              zukanNo = maxNo;
-            }
-            return {
-              id: t.id || ('t_' + Date.now() + '_' + zukanNo),
-              name: t.name || 'かんさつ対象',
-              categoryId: cat.id,
-              icon: t.icon || cat.icon,
-              zukanNo: zukanNo
-            };
-          });
-          saveTargets();
+    function getNextCreatureNumber() {
+      const maxNum = creatures.reduce((max, c) => Math.max(max, Number(c.zukanNumber) || 0), 0);
+      return maxNum + 1;
+    }
+
+    function normalizeCategoryFromLegacy(rawCat) {
+      if (!rawCat) return 'nature';
+      if (CATEGORIES.some((c) => c.id === rawCat)) return rawCat;
+      if (rawCat.includes('しょくぶつ') || rawCat.includes('はな')) return 'plant';
+      if (rawCat.includes('ちいさ') || rawCat.includes('むし')) return 'small';
+      if (rawCat.includes('みず') || rawCat.includes('さかな')) return 'water';
+      if (rawCat.includes('おおき') || rawCat.includes('どうぶつ')) return 'large';
+      return 'nature';
+    }
+
+    function loadData() {
+      try {
+        const rawCreatures = localStorage.getItem(STORAGE_KEY_CREATURES);
+        const rawRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+
+        if (rawCreatures && rawRecords) {
+          creatures = JSON.parse(rawCreatures);
+          records = JSON.parse(rawRecords);
+          return;
         }
+
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacyRecords = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyRecords) && legacyRecords.length > 0) {
+            const mapByNameCat = new Map();
+            let nextNum = 1;
+            const chronological = [...legacyRecords].reverse();
+
+            chronological.forEach((rec) => {
+              const name = (rec.creatureName || 'ななしのいきもの').trim();
+              const catId = normalizeCategoryFromLegacy(rec.creatureCategory);
+              const key = `${catId}::${name}`;
+              let creature = mapByNameCat.get(key);
+              if (!creature) {
+                creature = {
+                  id: 'c_' + Date.now() + '_' + nextNum,
+                  zukanNumber: nextNum++,
+                  name,
+                  categoryId: catId
+                };
+                mapByNameCat.set(key, creature);
+                creatures.push(creature);
+              }
+            });
+
+            records = legacyRecords.map((rec, idx) => {
+              const name = (rec.creatureName || 'ななしのいきもの').trim();
+              const catId = normalizeCategoryFromLegacy(rec.creatureCategory);
+              const creature = mapByNameCat.get(`${catId}::${name}`);
+              return {
+                id: rec.id || ('r_' + Date.now() + '_' + idx),
+                creatureId: creature.id,
+                zukanNumber: creature.zukanNumber,
+                creatureName: creature.name,
+                creatureCategory: creature.categoryId,
+                photo: rec.photo || null,
+                stamps: Array.isArray(rec.stamps) ? rec.stamps : [],
+                note: rec.note || '',
+                createdAt: rec.createdAt || new Date().toISOString()
+              };
+            });
+
+            saveData();
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('データ読み込みエラー:', e);
       }
 
-      // 対象が空の場合の初期データ登録（No.001 メダカ、No.002 ミニトマト）
-      if (state.targets.length === 0) {
-        state.targets = [
-          { id: 't_medaka', name: 'メダカ',     icon: '🐠', categoryId: 'water', zukanNo: 1 },
-          { id: 't_tomato', name: 'ミニトマト', icon: '🌿', categoryId: 'plant', zukanNo: 2 }
-        ];
-        saveTargets();
+      creatures = [
+        { id: 'c_default_1', zukanNumber: 1, name: 'メダカ', categoryId: 'water' },
+        { id: 'c_default_2', zukanNumber: 2, name: 'ミニトマト', categoryId: 'plant' }
+      ];
+      records = [];
+      saveData();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CREATURES, JSON.stringify(creatures));
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+      } catch (e) {
+        showToast('ほぞんようりょうが いっぱいかも… しゃしんを へらしてみてね');
+      }
+    }
+
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function switchTab(tabName) {
+      const isRecord = tabName === 'record';
+      el.viewRecord.classList.toggle('hidden', !isRecord);
+      el.viewZukan.classList.toggle('hidden', isRecord);
+
+      if (isRecord) {
+        el.navRecordBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#EAF5EA] text-[#2B593B] border-2 border-[#3E7B53] transition';
+        el.navZukanBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent transition';
+      } else {
+        el.navZukanBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#EAF5EA] text-[#2B593B] border-2 border-[#3E7B53] transition';
+        el.navRecordBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent transition';
+        renderFilterBars();
+        renderRecords();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSelectedCreatureMeta() {
+      const creature = creatures.find((c) => c.id === el.creatureSelect.value);
+      if (!creature) {
+        el.selectedCreatureMeta.textContent = '';
+        return;
+      }
+      const cat = getCategoryInfo(creature.categoryId);
+      const count = records.filter((r) => r.creatureId === creature.id).length;
+      el.selectedCreatureMeta.innerHTML = `
+        <span>${cat.emoji} ${cat.label}</span>
+        <span class="font-bold text-[#3E7B53]">${formatZukanNumber(creature.zukanNumber)} ・ これまで ${count} かい</span>
+      `;
+    }
+
+    function renderCreatureSelect(preferredId = null) {
+      const prevId = preferredId || el.creatureSelect.value;
+      el.creatureSelect.innerHTML = '';
+
+      creatures.forEach((c) => {
+        const cat = getCategoryInfo(c.categoryId);
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${formatZukanNumber(c.zukanNumber)} ${cat.emoji} ${c.name}`;
+        el.creatureSelect.appendChild(opt);
+      });
+
+      if (prevId && creatures.some((c) => c.id === prevId)) {
+        el.creatureSelect.value = prevId;
+      } else if (creatures.length > 0) {
+        el.creatureSelect.value = creatures[0].id;
+      }
+      updateSelectedCreatureMeta();
+    }
+
+    function renderCategoryPicker() {
+      el.categoryPicker.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const active = cat.id === selectedNewCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-left text-xs font-bold transition ${
+          active
+            ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#2B593B]'
+            : 'bg-white border-[#E5DEC9] text-[#5C5349]'
+        }`;
+        btn.innerHTML = `<span class="text-base leading-none">${cat.emoji}</span><span class="leading-tight">${cat.label}</span>`;
+        btn.addEventListener('click', () => {
+          selectedNewCategory = cat.id;
+          el.newCreatureName.placeholder = cat.placeholder;
+          renderCategoryPicker();
+        });
+        el.categoryPicker.appendChild(btn);
+      });
+      const currentCat = getCategoryInfo(selectedNewCategory);
+      el.newCreatureName.placeholder = currentCat.placeholder;
+    }
+
+    function renderStamps() {
+      el.stampGrid.innerHTML = '';
+      STAMPS.forEach((stamp) => {
+        const isSelected = selectedStamps.has(stamp.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `stamp-btn flex items-center gap-2 p-3 rounded-2xl border-2 text-left bg-white border-[#E5DEC9] ${
+          isSelected ? 'is-selected' : 'hover:border-[#B9CEBC]'
+        }`;
+        btn.innerHTML = `
+          <span class="text-2xl leading-none shrink-0" aria-hidden="true">${stamp.emoji}</span>
+          <span class="text-xs font-bold leading-snug text-[#2E342E]">${stamp.label}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (selectedStamps.has(stamp.id)) {
+            selectedStamps.delete(stamp.id);
+          } else {
+            selectedStamps.add(stamp.id);
+          }
+          renderStamps();
+        });
+        el.stampGrid.appendChild(btn);
+      });
+    }
+
+    function handlePhotoFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 900;
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          el.photoPreviewImg.src = currentPhotoDataUrl;
+          el.photoPlaceholder.classList.add('hidden');
+          el.photoPreviewWrap.classList.remove('hidden');
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      currentPhotoDataUrl = null;
+      el.photoInput.value = '';
+      el.photoPreviewImg.src = '';
+      el.photoPreviewWrap.classList.add('hidden');
+      el.photoPlaceholder.classList.remove('hidden');
+    }
+
+    function updateHeaderCount() {
+      el.headerCount.textContent = `${records.length} まい`;
+    }
+
+    function formatDateJP(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
+      const month = d.getMonth() + 1;
+      const day = d.getDate();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const mins = String(d.getMinutes()).padStart(2, '0');
+      return `${month}がつ${day}にち ${hours}:${mins}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getAvailableCreaturesForFilter() {
+      if (activeCategoryFilter === 'ALL') {
+        return creatures;
+      }
+      return creatures.filter((c) => c.categoryId === activeCategoryFilter);
+    }
+
+    function renderFilterBars() {
+      el.categoryFilterBar.innerHTML = '';
+
+      const allCatBtn = document.createElement('button');
+      allCatBtn.type = 'button';
+      const isAllCat = activeCategoryFilter === 'ALL';
+      allCatBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
+        isAllCat
+          ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
+          : 'bg-[#FAF7F0] text-[#5C5349] border-[#E5DEC9]'
+      }`;
+      allCatBtn.textContent = 'すべて';
+      allCatBtn.addEventListener('click', () => {
+        activeCategoryFilter = 'ALL';
+        activeCreatureFilter = 'ALL';
+        renderFilterBars();
+        renderRecords();
+      });
+      el.categoryFilterBar.appendChild(allCatBtn);
+
+      CATEGORIES.forEach((cat) => {
+        const active = activeCategoryFilter === cat.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
+          active
+            ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
+            : 'bg-[#FAF7F0] text-[#5C5349] border-[#E5DEC9]'
+        }`;
+        btn.textContent = `${cat.emoji} ${cat.label}`;
+        btn.addEventListener('click', () => {
+          activeCategoryFilter = cat.id;
+          const validIds = creatures.filter((c) => c.categoryId === cat.id).map((c) => c.id);
+          if (activeCreatureFilter !== 'ALL' && !validIds.includes(activeCreatureFilter)) {
+            activeCreatureFilter = 'ALL';
+          }
+          renderFilterBars();
+          renderRecords();
+        });
+        el.categoryFilterBar.appendChild(btn);
+      });
+
+      el.creatureFilterBar.innerHTML = '';
+      const candidateCreatures = getAvailableCreaturesForFilter();
+
+      const allCreatureBtn = document.createElement('button');
+      allCreatureBtn.type = 'button';
+      const isAllCreature = activeCreatureFilter === 'ALL';
+      allCreatureBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
+        isAllCreature
+          ? 'bg-[#E59A3C] text-white border-[#E59A3C]'
+          : 'bg-[#FFF9EE] text-[#6D6256] border-[#EADFC8]'
+      }`;
+      allCreatureBtn.textContent = 'ぜんぶ';
+      allCreatureBtn.addEventListener('click', () => {
+        activeCreatureFilter = 'ALL';
+        renderFilterBars();
+        renderRecords();
+      });
+      el.creatureFilterBar.appendChild(allCreatureBtn);
+
+      if (candidateCreatures.length === 0) {
+        const emptyHint = document.createElement('span');
+        emptyHint.className = 'text-xs text-[#8A7F72] py-1.5 px-1';
+        emptyHint.textContent = 'このしゅるいの とうろくは まだないよ';
+        el.creatureFilterBar.appendChild(emptyHint);
+      } else {
+        candidateCreatures.forEach((c) => {
+          const active = activeCreatureFilter === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
+            active
+              ? 'bg-[#E59A3C] text-white border-[#E59A3C]'
+              : 'bg-[#FFF9EE] text-[#5C5349] border-[#EADFC8]'
+          }`;
+          btn.textContent = `${formatZukanNumber(c.zukanNumber)} ${c.name}`;
+          btn.addEventListener('click', () => {
+            activeCreatureFilter = c.id;
+            renderFilterBars();
+            renderRecords();
+          });
+          el.creatureFilterBar.appendChild(btn);
+        });
+      }
+    }
+
+    function computeObservationOrderMap() {
+      const grouped = new Map();
+      const chronological = [...records].reverse();
+      chronological.forEach((rec) => {
+        const key = rec.creatureId || `${rec.creatureCategory}::${rec.creatureName}`;
+        const nextCount = (grouped.get(key) || 0) + 1;
+        grouped.set(key, nextCount);
+        rec._obsCount = nextCount;
+      });
+    }
+
+    function renderRecords() {
+      computeObservationOrderMap();
+
+      const filtered = records.filter((r) => {
+        const matchCat = activeCategoryFilter === 'ALL' || r.creatureCategory === activeCategoryFilter;
+        const matchCreature = activeCreatureFilter === 'ALL' || r.creatureId === activeCreatureFilter;
+        return matchCat && matchCreature;
+      });
+
+      el.recordsList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        el.emptyState.classList.remove('hidden');
+        return;
       }
 
-      if (savedRecords) {
-        const parsedRecords = JSON.parse(savedRecords);
-        if (Array.isArray(parsedRecords)) {
-          state.records = parsedRecords.map(r => ({
-            id: r.id || ('rec_' + Date.now()),
-            targetId: r.targetId || state.targets[0].id,
-            createdAt: r.createdAt || new Date().toISOString(),
-            photo: r.photo || null,
-            stamps: Ar
+      el.emptyState.classList.add('hidden');
+
+      filtered.forEach((rec) => {
+        const cat = getCategoryInfo(rec.creatureCategory);
+        const creatureObj = creatures.find((c) => c.id === rec.creatureId);
+        const zukanNumStr = formatZukanNumber(
+          (creatureObj && creatureObj.zukanNumber) || rec.zukanNumber || 1
+        );
+        const obsCount = rec._obsCount || 1;
+
+        const stampBadges = (rec.stamps || [])
+          .map((sid) => {
+            const st = STAMPS.find((s) => s.id === sid);
+            if (!st) return '';
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF5EA] border border-[#B7DFBD] text-[#2B593B] text-xs font-bold"><span>${st.emoji}</span><span>${st.label}</span></span>`;
+          })
+          .join('');
+
+        const photoBlock = rec.photo
+          ? `<img src="${rec.photo}" alt="${escapeHTML(rec.creatureName)}のきろくしゃしん" class="w-full max-h-72 object-cover rounded-xl border border-[#E5DEC9]" />`
+          : '';
+
+        const noteBlock = rec.note
+          ? `<p class="text-sm text-[#3B3630] bg-[#FAF7F0] rounded-xl p-3 border border-[#EFE7D6] leading-relaxed whitespace-pre-wrap">${escapeHTML(rec.note)}</p>`
+          : '';
+
+        const card = document.createElement('article');
+        card.className = 'zukan-card p-4 space-y-3 pop-in';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-black px-2 py-0.5 rounded-md bg-[#FFF5E6] text-[#B86B14] border border-[#F2CE97]">${zukanNumStr}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#F3EFE6] text-[#5C5349]">${obsCount}かいめ</span>
+                <span class="text-xs font-bold text-[#6D6256]">${cat.emoji} ${escapeHTML(cat.label)}</span>
+              </div>
+              <h2 class="text-lg font-black text-[#2B593B] mt-1">${escapeHTML(rec.creatureName)}</h2>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] font-bold text-[#8A7F72]">${formatDateJP(rec.createdAt)}</div>
+              <button
+                type="button"
+                data-delete-id="${escapeHTML(rec.id)}"
+                class="mt-1 text-[11px] font-bold text-[#B06A62] hover:text-[#C0392B] underline"
+              >
+                けす
+              </button>
+            </div>
+          </div>
+          ${photoBlock}
+          ${stampBadges ? `<div class="flex flex-wrap gap-1.5">${stampBadges}</div>` : ''}
+          ${noteBlock}
+        `;
+
+        card.querySelector('[data-delete-id]').addEventListener('click', () => {
+          const ok = confirm('この きろくを けしても いいですか？');
+          if (!ok) return;
+          records = records.filter((item) => item.id !== rec.id);
+          saveData();
+          updateHeaderCount();
+          updateSelectedCreatureMeta();
+          renderRecords();
+          showToast('きろくを けしました');
+        });
+
+        el.recordsList.appendChild(card);
+      });
+    }
+
+    el.navRecordBtn.addEventListener('click', () => switchTab('record'));
+    el.navZukanBtn.addEventListener('click', () => switchTab('zukan'));
+    el.goRecordFromEmptyBtn.addEventListener('click', () => switchTab('record'));
+    el.creatureSelect.addEventListener('change', updateSelectedCreatureMeta);
+
+    el.toggleAddCreatureBtn.addEventListener('click', () => {
+      el.addCreaturePanel.classList.toggle('hidden');
+      if (!el.addCreaturePanel.classList.contains('hidden')) {
+        el.newCreatureName.focus();
+      }
+    });
+
+    el.cancelCreatureBtn.addEventListener('click', () => {
+      el.addCreaturePanel.classList.add('hidden');
+      el.newCreatureName.value = '';
+    });
+
+    el.saveCreatureBtn.addEventListener('click', () => {
+      const name = el.newCreatureName.value.trim();
+      if (!name) {
+        showToast('なまえを いれてね');
+        el.newCreatureName.focus();
+        return;
+      }
+      const newCreature = {
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        zukanNumber: getNextCreatureNumber(),
+        name,
+        categoryId: selectedNewCategory
+      };
+      creatures.push(newCreature);
+      saveData();
+      renderCreatureSelect(newCreature.id);
+      el.newCreatureName.value = '';
+      el.addCreaturePanel.classList.add('hidden');
+      showToast(`${formatZukanNumber(newCreature.zukanNumber)}「${name}」を とうろくしたよ！`);
+    });
+
+    el.photoDropArea.addEventListener('click', (e) => {
+      if (e.target.closest('#changePhotoBtn') || e.target.closest('#removePhotoBtn')) return;
+      el.photoInput.click();
+    });
+
+    el.changePhotoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.photoInput.click();
+    });
+
+    el.removePhotoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearPhoto();
+    });
+
+    el.photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      handlePhotoFile(file);
+    });
+
+    el.noteInput.addEventListener('input', () => {
+      el.noteCharCount.textContent = String(el.noteInput.value.length);
+    });
+
+    el.saveRecordBtn.addEventListener('click', () => {
+      const creature = creatures.find((c) => c.id === el.creatureSelect.value);
+      if (!creature) {
+        showToast('いきもの・しょくぶつを えらんでね');
+        return;
+      }
+      const note = el.noteInput.value.trim();
+      if (!currentPhotoDataUrl && selectedStamps.size === 0 && !note) {
+        showToast('しゃしんか スタンプか メモを 1つ えらんでね');
+        return;
+      }
+
+      const newRecord = {
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        creatureId: creature.id,
+        zukanNumber: creature.zukanNumber,
+        creatureName: creature.name,
+        creatureCategory: creature.categoryId,
+        photo: currentPhotoDataUrl,
+        stamps: Array.from(selectedStamps),
+        note,
+        createdAt: new Date().toISOString()
+      };
+
+      records.unshift(newRecord);
+      saveData();
+      updateHeaderCount();
+      updateSelectedCreatureMeta();
+
+      selectedStamps.clear();
+      el.noteInput.value = '';
+      el.noteCharCount.textContent = '0';
+      clearPhoto();
+      renderStamps();
+
+      showToast(`${formatZukanNumber(creature.zukanNumber)}「${creature.name}」の きろくを ほぞんしたよ！`);
+    });
+
+    loadData();
+    updateHeaderCount();
+    renderCreatureSelect();
+    renderCategoryPicker();
+    renderStamps();
+  </script>
+</body>
+</html>
