@@ -81,6 +81,16 @@
     .pop-in {
       animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(229, 154, 60, 0.7); border-color: #E59A3C; }
+      70% { box-shadow: 0 0 0 10px rgba(229, 154, 60, 0); border-color: #E59A3C; }
+      100% { box-shadow: 0 4px 0 rgba(139, 107, 74, 0.12); }
+    }
+
+    .jump-highlight {
+      animation: highlightPulse 1.4s ease-out;
+    }
   </style>
 </head>
 <body>
@@ -95,7 +105,7 @@
             <p class="text-[11px] text-[#D7F0DC]">きょうの ようすを のこそう！</p>
           </div>
         </div>
-        <div class="bg-[#2B593B] px-3 py-1.5 rounded-xl text-center border border-[#5B9A70]">
+        <div class="bg-[#2B593B] px-3 py-1.5 rounded-xl text-center border border-[#5B9A70] shrink-0">
           <div class="text-[10px] text-[#BFE6C9] leading-none">きろく</div>
           <div id="headerCount" class="text-sm font-black leading-tight mt-0.5">0 まい</div>
         </div>
@@ -108,17 +118,17 @@
       <section id="viewRecord" class="space-y-4">
         <!-- 1. 観察対象の選択 -->
         <div class="zukan-card p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <label for="creatureSelect" class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">1</span>
-              だれ・なにの きろく？
+          <div class="flex items-center justify-between gap-2">
+            <label for="creatureSelect" class="font-bold text-[15px] text-[#2B593B] flex items-center gap-1.5 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black shrink-0">1</span>
+              <span>だれ・なにのきろく？</span>
             </label>
             <button
               type="button"
               id="toggleAddCreatureBtn"
-              class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#FFF5E6] text-[#B86B14] border-2 border-[#F3C98B] hover:bg-[#FFE9C7] transition"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-[#FFF5E6] text-[#B86B14] border-2 border-[#F3C98B] hover:bg-[#FFE9C7] transition whitespace-nowrap shrink-0"
             >
-              ＋ あたらしくとうろく
+              ＋あたらしくとうろく
             </button>
           </div>
 
@@ -127,7 +137,16 @@
             class="w-full px-3.5 py-3 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-base font-bold text-[#2E342E] focus:outline-none focus:border-[#3E7B53]"
           ></select>
 
-          <div id="selectedCreatureMeta" class="text-xs text-[#6D6256] flex items-center justify-between px-1"></div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div id="selectedCreatureMeta" class="text-xs text-[#6D6256] flex flex-wrap items-center gap-x-2 gap-y-0.5"></div>
+            <button
+              type="button"
+              id="deleteCreatureBtn"
+              class="text-[11px] font-bold text-[#B06A62] hover:text-[#C0392B] underline whitespace-nowrap shrink-0"
+            >
+              この対象をけす
+            </button>
+          </div>
 
           <!-- 新しい観察対象を追加するフォーム -->
           <div id="addCreaturePanel" class="hidden pt-3 border-t-2 border-dashed border-[#E8DEC8] space-y-3">
@@ -170,12 +189,12 @@
 
         <!-- 2. 写真の選択・撮影 -->
         <div class="zukan-card p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">2</span>
-              きょうの 1まい（しゃしん）
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[15px] text-[#2B593B] flex items-center gap-1.5 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black shrink-0">2</span>
+              <span>きょうの 1まい（しゃしん）</span>
             </span>
-            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">なくてもOK！</span>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">なくてもOK！</span>
           </div>
 
           <input
@@ -223,12 +242,12 @@
 
         <!-- 3. 共通スタンプ -->
         <div class="zukan-card p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">3</span>
-              きょうの スタンプを おそう！
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[15px] text-[#2B593B] flex items-center gap-1.5 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black shrink-0">3</span>
+              <span>きょうの スタンプを おそう！</span>
             </span>
-            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">いくつでもOK</span>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">いくつでもOK</span>
           </div>
 
           <div id="stampGrid" class="grid grid-cols-2 gap-2.5"></div>
@@ -236,12 +255,12 @@
 
         <!-- 4. ひと言メモ -->
         <div class="zukan-card p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="noteInput" class="font-bold text-base text-[#2B593B] flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black">4</span>
-              ひとことメモ
+          <div class="flex items-center justify-between gap-2">
+            <label for="noteInput" class="font-bold text-[15px] text-[#2B593B] flex items-center gap-1.5 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black shrink-0">4</span>
+              <span>ひとことメモ</span>
             </label>
-            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full">かかなくてもOK</span>
+            <span class="text-xs font-bold text-[#8B6B4A] bg-[#F6F1E5] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">かかなくてもOK</span>
           </div>
 
           <textarea
@@ -256,6 +275,29 @@
           </div>
         </div>
 
+        <!-- 5. 観察した日時（変更可能・初期値は現在時刻） -->
+        <div class="zukan-card p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="recordDateTimeInput" class="font-bold text-[15px] text-[#2B593B] flex items-center gap-1.5 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#3E7B53] text-white text-xs font-black shrink-0">5</span>
+              <span>かんさつした にちじ</span>
+            </label>
+            <button
+              type="button"
+              id="resetNowBtn"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F3EFE6] text-[#5C5349] hover:bg-[#E7E0D2] whitespace-nowrap shrink-0"
+            >
+              いまのじかんにする
+            </button>
+          </div>
+          <input
+            type="datetime-local"
+            id="recordDateTimeInput"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold text-[#2E342E] focus:outline-none focus:border-[#3E7B53] focus:bg-white"
+          />
+          <p class="text-[11px] text-[#7D7265]">※きのう とった しゃしんなどを とうろくする ときは ここで かえられるよ</p>
+        </div>
+
         <!-- 登録ボタン -->
         <button
           type="button"
@@ -268,18 +310,39 @@
 
       <!-- ==================== 図鑑一覧画面 ==================== -->
       <section id="viewZukan" class="hidden space-y-3.5">
-        <!-- 2段式フィルターバー -->
+        <!-- フィルター＆日付ジャンプバー -->
         <div class="zukan-card p-3 space-y-2.5">
-          <!-- 上段：種類（カテゴリー） -->
+          <!-- 1段目：種類（カテゴリー） -->
           <div>
             <div class="text-[11px] font-bold text-[#7D7265] px-1 mb-1">しゅるいで しぼりこみ</div>
             <div id="categoryFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
 
-          <!-- 下段：個別対象（生き物・植物） -->
+          <!-- 2段目：個別対象（生き物・植物） -->
           <div class="pt-2 border-t border-dashed border-[#EADFC8]">
             <div class="text-[11px] font-bold text-[#7D7265] px-1 mb-1">いきもの・しょくぶつで しぼりこみ</div>
             <div id="creatureFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- 3段目：年・月しぼりこみ＆日付ジャンプ -->
+          <div class="pt-2 border-t border-dashed border-[#EADFC8] grid grid-cols-2 gap-2">
+            <div>
+              <label for="monthFilterSelect" class="block text-[11px] font-bold text-[#7D7265] px-1 mb-1">ねん・つきで しぼる</label>
+              <select
+                id="monthFilterSelect"
+                class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#EADFC8] bg-[#FAF7F0] text-xs font-bold text-[#2E342E] focus:outline-none focus:border-[#3E7B53]"
+              ></select>
+            </div>
+            <div>
+              <label for="jumpDateInput" class="block text-[11px] font-bold text-[#7D7265] px-1 mb-1">ひづけに ジャンプ</label>
+              <div class="flex gap-1">
+                <input
+                  type="date"
+                  id="jumpDateInput"
+                  class="min-w-0 flex-1 px-2 py-1.5 rounded-xl border-2 border-[#EADFC8] bg-[#FAF7F0] text-xs font-bold text-[#2E342E] focus:outline-none focus:border-[#3E7B53]"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -289,10 +352,10 @@
         <!-- 空の状態 -->
         <div id="emptyState" class="hidden zukan-card p-8 text-center space-y-3">
           <div class="text-4xl" aria-hidden="true">🌱</div>
-          <div class="font-bold text-base text-[#3E7B53]">まだ きろくが ないよ</div>
+          <div class="font-bold text-base text-[#3E7B53]">きろくが みつからないよ</div>
           <p class="text-xs text-[#7D7265] leading-relaxed">
-            下の「きろくする」ボタンから、<br />
-            きょうの ようすを 1まい のこしてみよう！
+            しぼりこみを「すべて」にもどすか、<br />
+            下の「きろくする」から あたらしく のこしてみよう！
           </p>
           <button
             type="button"
@@ -363,6 +426,7 @@
     let selectedNewCategory = CATEGORIES[0].id;
     let activeCategoryFilter = 'ALL';
     let activeCreatureFilter = 'ALL';
+    let activeMonthFilter = 'ALL';
 
     const el = {
       headerCount: document.getElementById('headerCount'),
@@ -372,6 +436,7 @@
       navZukanBtn: document.getElementById('navZukanBtn'),
       creatureSelect: document.getElementById('creatureSelect'),
       selectedCreatureMeta: document.getElementById('selectedCreatureMeta'),
+      deleteCreatureBtn: document.getElementById('deleteCreatureBtn'),
       toggleAddCreatureBtn: document.getElementById('toggleAddCreatureBtn'),
       addCreaturePanel: document.getElementById('addCreaturePanel'),
       categoryPicker: document.getElementById('categoryPicker'),
@@ -388,581 +453,17 @@
       stampGrid: document.getElementById('stampGrid'),
       noteInput: document.getElementById('noteInput'),
       noteCharCount: document.getElementById('noteCharCount'),
+      recordDateTimeInput: document.getElementById('recordDateTimeInput'),
+      resetNowBtn: document.getElementById('resetNowBtn'),
       saveRecordBtn: document.getElementById('saveRecordBtn'),
       categoryFilterBar: document.getElementById('categoryFilterBar'),
       creatureFilterBar: document.getElementById('creatureFilterBar'),
+      monthFilterSelect: document.getElementById('monthFilterSelect'),
+      jumpDateInput: document.getElementById('jumpDateInput'),
       recordsList: document.getElementById('recordsList'),
       emptyState: document.getElementById('emptyState'),
       goRecordFromEmptyBtn: document.getElementById('goRecordFromEmptyBtn'),
       toast: document.getElementById('toast')
     };
 
-    function getCategoryInfo(categoryId) {
-      return CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[CATEGORIES.length - 1];
-    }
-
-    function formatZukanNumber(num) {
-      return 'No.' + String(num).padStart(3, '0');
-    }
-
-    function getNextCreatureNumber() {
-      const maxNum = creatures.reduce((max, c) => Math.max(max, Number(c.zukanNumber) || 0), 0);
-      return maxNum + 1;
-    }
-
-    function normalizeCategoryFromLegacy(rawCat) {
-      if (!rawCat) return 'nature';
-      if (CATEGORIES.some((c) => c.id === rawCat)) return rawCat;
-      if (rawCat.includes('しょくぶつ') || rawCat.includes('はな')) return 'plant';
-      if (rawCat.includes('ちいさ') || rawCat.includes('むし')) return 'small';
-      if (rawCat.includes('みず') || rawCat.includes('さかな')) return 'water';
-      if (rawCat.includes('おおき') || rawCat.includes('どうぶつ')) return 'large';
-      return 'nature';
-    }
-
-    function loadData() {
-      try {
-        const rawCreatures = localStorage.getItem(STORAGE_KEY_CREATURES);
-        const rawRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-
-        if (rawCreatures && rawRecords) {
-          creatures = JSON.parse(rawCreatures);
-          records = JSON.parse(rawRecords);
-          return;
-        }
-
-        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacyRaw) {
-          const legacyRecords = JSON.parse(legacyRaw);
-          if (Array.isArray(legacyRecords) && legacyRecords.length > 0) {
-            const mapByNameCat = new Map();
-            let nextNum = 1;
-            const chronological = [...legacyRecords].reverse();
-
-            chronological.forEach((rec) => {
-              const name = (rec.creatureName || 'ななしのいきもの').trim();
-              const catId = normalizeCategoryFromLegacy(rec.creatureCategory);
-              const key = `${catId}::${name}`;
-              let creature = mapByNameCat.get(key);
-              if (!creature) {
-                creature = {
-                  id: 'c_' + Date.now() + '_' + nextNum,
-                  zukanNumber: nextNum++,
-                  name,
-                  categoryId: catId
-                };
-                mapByNameCat.set(key, creature);
-                creatures.push(creature);
-              }
-            });
-
-            records = legacyRecords.map((rec, idx) => {
-              const name = (rec.creatureName || 'ななしのいきもの').trim();
-              const catId = normalizeCategoryFromLegacy(rec.creatureCategory);
-              const creature = mapByNameCat.get(`${catId}::${name}`);
-              return {
-                id: rec.id || ('r_' + Date.now() + '_' + idx),
-                creatureId: creature.id,
-                zukanNumber: creature.zukanNumber,
-                creatureName: creature.name,
-                creatureCategory: creature.categoryId,
-                photo: rec.photo || null,
-                stamps: Array.isArray(rec.stamps) ? rec.stamps : [],
-                note: rec.note || '',
-                createdAt: rec.createdAt || new Date().toISOString()
-              };
-            });
-
-            saveData();
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('データ読み込みエラー:', e);
-      }
-
-      creatures = [
-        { id: 'c_default_1', zukanNumber: 1, name: 'メダカ', categoryId: 'water' },
-        { id: 'c_default_2', zukanNumber: 2, name: 'ミニトマト', categoryId: 'plant' }
-      ];
-      records = [];
-      saveData();
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CREATURES, JSON.stringify(creatures));
-        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-      } catch (e) {
-        showToast('ほぞんようりょうが いっぱいかも… しゃしんを へらしてみてね');
-      }
-    }
-
-    function showToast(message) {
-      el.toast.textContent = message;
-      el.toast.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        el.toast.classList.add('hidden');
-      }, 2200);
-    }
-
-    function switchTab(tabName) {
-      const isRecord = tabName === 'record';
-      el.viewRecord.classList.toggle('hidden', !isRecord);
-      el.viewZukan.classList.toggle('hidden', isRecord);
-
-      if (isRecord) {
-        el.navRecordBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#EAF5EA] text-[#2B593B] border-2 border-[#3E7B53] transition';
-        el.navZukanBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent transition';
-      } else {
-        el.navZukanBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#EAF5EA] text-[#2B593B] border-2 border-[#3E7B53] transition';
-        el.navRecordBtn.className = 'flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent transition';
-        renderFilterBars();
-        renderRecords();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateSelectedCreatureMeta() {
-      const creature = creatures.find((c) => c.id === el.creatureSelect.value);
-      if (!creature) {
-        el.selectedCreatureMeta.textContent = '';
-        return;
-      }
-      const cat = getCategoryInfo(creature.categoryId);
-      const count = records.filter((r) => r.creatureId === creature.id).length;
-      el.selectedCreatureMeta.innerHTML = `
-        <span>${cat.emoji} ${cat.label}</span>
-        <span class="font-bold text-[#3E7B53]">${formatZukanNumber(creature.zukanNumber)} ・ これまで ${count} かい</span>
-      `;
-    }
-
-    function renderCreatureSelect(preferredId = null) {
-      const prevId = preferredId || el.creatureSelect.value;
-      el.creatureSelect.innerHTML = '';
-
-      creatures.forEach((c) => {
-        const cat = getCategoryInfo(c.categoryId);
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = `${formatZukanNumber(c.zukanNumber)} ${cat.emoji} ${c.name}`;
-        el.creatureSelect.appendChild(opt);
-      });
-
-      if (prevId && creatures.some((c) => c.id === prevId)) {
-        el.creatureSelect.value = prevId;
-      } else if (creatures.length > 0) {
-        el.creatureSelect.value = creatures[0].id;
-      }
-      updateSelectedCreatureMeta();
-    }
-
-    function renderCategoryPicker() {
-      el.categoryPicker.innerHTML = '';
-      CATEGORIES.forEach((cat) => {
-        const active = cat.id === selectedNewCategory;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `flex items-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-left text-xs font-bold transition ${
-          active
-            ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#2B593B]'
-            : 'bg-white border-[#E5DEC9] text-[#5C5349]'
-        }`;
-        btn.innerHTML = `<span class="text-base leading-none">${cat.emoji}</span><span class="leading-tight">${cat.label}</span>`;
-        btn.addEventListener('click', () => {
-          selectedNewCategory = cat.id;
-          el.newCreatureName.placeholder = cat.placeholder;
-          renderCategoryPicker();
-        });
-        el.categoryPicker.appendChild(btn);
-      });
-      const currentCat = getCategoryInfo(selectedNewCategory);
-      el.newCreatureName.placeholder = currentCat.placeholder;
-    }
-
-    function renderStamps() {
-      el.stampGrid.innerHTML = '';
-      STAMPS.forEach((stamp) => {
-        const isSelected = selectedStamps.has(stamp.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `stamp-btn flex items-center gap-2 p-3 rounded-2xl border-2 text-left bg-white border-[#E5DEC9] ${
-          isSelected ? 'is-selected' : 'hover:border-[#B9CEBC]'
-        }`;
-        btn.innerHTML = `
-          <span class="text-2xl leading-none shrink-0" aria-hidden="true">${stamp.emoji}</span>
-          <span class="text-xs font-bold leading-snug text-[#2E342E]">${stamp.label}</span>
-        `;
-        btn.addEventListener('click', () => {
-          if (selectedStamps.has(stamp.id)) {
-            selectedStamps.delete(stamp.id);
-          } else {
-            selectedStamps.add(stamp.id);
-          }
-          renderStamps();
-        });
-        el.stampGrid.appendChild(btn);
-      });
-    }
-
-    function handlePhotoFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 900;
-          let { width, height } = img;
-          if (width > maxSide || height > maxSide) {
-            if (width > height) {
-              height = Math.round((height * maxSide) / width);
-              width = maxSide;
-            } else {
-              width = Math.round((width * maxSide) / height);
-              height = maxSide;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          el.photoPreviewImg.src = currentPhotoDataUrl;
-          el.photoPlaceholder.classList.add('hidden');
-          el.photoPreviewWrap.classList.remove('hidden');
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearPhoto() {
-      currentPhotoDataUrl = null;
-      el.photoInput.value = '';
-      el.photoPreviewImg.src = '';
-      el.photoPreviewWrap.classList.add('hidden');
-      el.photoPlaceholder.classList.remove('hidden');
-    }
-
-    function updateHeaderCount() {
-      el.headerCount.textContent = `${records.length} まい`;
-    }
-
-    function formatDateJP(isoStr) {
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return '';
-      const month = d.getMonth() + 1;
-      const day = d.getDate();
-      const hours = String(d.getHours()).padStart(2, '0');
-      const mins = String(d.getMinutes()).padStart(2, '0');
-      return `${month}がつ${day}にち ${hours}:${mins}`;
-    }
-
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getAvailableCreaturesForFilter() {
-      if (activeCategoryFilter === 'ALL') {
-        return creatures;
-      }
-      return creatures.filter((c) => c.categoryId === activeCategoryFilter);
-    }
-
-    function renderFilterBars() {
-      el.categoryFilterBar.innerHTML = '';
-
-      const allCatBtn = document.createElement('button');
-      allCatBtn.type = 'button';
-      const isAllCat = activeCategoryFilter === 'ALL';
-      allCatBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-        isAllCat
-          ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
-          : 'bg-[#FAF7F0] text-[#5C5349] border-[#E5DEC9]'
-      }`;
-      allCatBtn.textContent = 'すべて';
-      allCatBtn.addEventListener('click', () => {
-        activeCategoryFilter = 'ALL';
-        activeCreatureFilter = 'ALL';
-        renderFilterBars();
-        renderRecords();
-      });
-      el.categoryFilterBar.appendChild(allCatBtn);
-
-      CATEGORIES.forEach((cat) => {
-        const active = activeCategoryFilter === cat.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-          active
-            ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
-            : 'bg-[#FAF7F0] text-[#5C5349] border-[#E5DEC9]'
-        }`;
-        btn.textContent = `${cat.emoji} ${cat.label}`;
-        btn.addEventListener('click', () => {
-          activeCategoryFilter = cat.id;
-          const validIds = creatures.filter((c) => c.categoryId === cat.id).map((c) => c.id);
-          if (activeCreatureFilter !== 'ALL' && !validIds.includes(activeCreatureFilter)) {
-            activeCreatureFilter = 'ALL';
-          }
-          renderFilterBars();
-          renderRecords();
-        });
-        el.categoryFilterBar.appendChild(btn);
-      });
-
-      el.creatureFilterBar.innerHTML = '';
-      const candidateCreatures = getAvailableCreaturesForFilter();
-
-      const allCreatureBtn = document.createElement('button');
-      allCreatureBtn.type = 'button';
-      const isAllCreature = activeCreatureFilter === 'ALL';
-      allCreatureBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-        isAllCreature
-          ? 'bg-[#E59A3C] text-white border-[#E59A3C]'
-          : 'bg-[#FFF9EE] text-[#6D6256] border-[#EADFC8]'
-      }`;
-      allCreatureBtn.textContent = 'ぜんぶ';
-      allCreatureBtn.addEventListener('click', () => {
-        activeCreatureFilter = 'ALL';
-        renderFilterBars();
-        renderRecords();
-      });
-      el.creatureFilterBar.appendChild(allCreatureBtn);
-
-      if (candidateCreatures.length === 0) {
-        const emptyHint = document.createElement('span');
-        emptyHint.className = 'text-xs text-[#8A7F72] py-1.5 px-1';
-        emptyHint.textContent = 'このしゅるいの とうろくは まだないよ';
-        el.creatureFilterBar.appendChild(emptyHint);
-      } else {
-        candidateCreatures.forEach((c) => {
-          const active = activeCreatureFilter === c.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-            active
-              ? 'bg-[#E59A3C] text-white border-[#E59A3C]'
-              : 'bg-[#FFF9EE] text-[#5C5349] border-[#EADFC8]'
-          }`;
-          btn.textContent = `${formatZukanNumber(c.zukanNumber)} ${c.name}`;
-          btn.addEventListener('click', () => {
-            activeCreatureFilter = c.id;
-            renderFilterBars();
-            renderRecords();
-          });
-          el.creatureFilterBar.appendChild(btn);
-        });
-      }
-    }
-
-    function computeObservationOrderMap() {
-      const grouped = new Map();
-      const chronological = [...records].reverse();
-      chronological.forEach((rec) => {
-        const key = rec.creatureId || `${rec.creatureCategory}::${rec.creatureName}`;
-        const nextCount = (grouped.get(key) || 0) + 1;
-        grouped.set(key, nextCount);
-        rec._obsCount = nextCount;
-      });
-    }
-
-    function renderRecords() {
-      computeObservationOrderMap();
-
-      const filtered = records.filter((r) => {
-        const matchCat = activeCategoryFilter === 'ALL' || r.creatureCategory === activeCategoryFilter;
-        const matchCreature = activeCreatureFilter === 'ALL' || r.creatureId === activeCreatureFilter;
-        return matchCat && matchCreature;
-      });
-
-      el.recordsList.innerHTML = '';
-
-      if (filtered.length === 0) {
-        el.emptyState.classList.remove('hidden');
-        return;
-      }
-
-      el.emptyState.classList.add('hidden');
-
-      filtered.forEach((rec) => {
-        const cat = getCategoryInfo(rec.creatureCategory);
-        const creatureObj = creatures.find((c) => c.id === rec.creatureId);
-        const zukanNumStr = formatZukanNumber(
-          (creatureObj && creatureObj.zukanNumber) || rec.zukanNumber || 1
-        );
-        const obsCount = rec._obsCount || 1;
-
-        const stampBadges = (rec.stamps || [])
-          .map((sid) => {
-            const st = STAMPS.find((s) => s.id === sid);
-            if (!st) return '';
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF5EA] border border-[#B7DFBD] text-[#2B593B] text-xs font-bold"><span>${st.emoji}</span><span>${st.label}</span></span>`;
-          })
-          .join('');
-
-        const photoBlock = rec.photo
-          ? `<img src="${rec.photo}" alt="${escapeHTML(rec.creatureName)}のきろくしゃしん" class="w-full max-h-72 object-cover rounded-xl border border-[#E5DEC9]" />`
-          : '';
-
-        const noteBlock = rec.note
-          ? `<p class="text-sm text-[#3B3630] bg-[#FAF7F0] rounded-xl p-3 border border-[#EFE7D6] leading-relaxed whitespace-pre-wrap">${escapeHTML(rec.note)}</p>`
-          : '';
-
-        const card = document.createElement('article');
-        card.className = 'zukan-card p-4 space-y-3 pop-in';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-black px-2 py-0.5 rounded-md bg-[#FFF5E6] text-[#B86B14] border border-[#F2CE97]">${zukanNumStr}</span>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#F3EFE6] text-[#5C5349]">${obsCount}かいめ</span>
-                <span class="text-xs font-bold text-[#6D6256]">${cat.emoji} ${escapeHTML(cat.label)}</span>
-              </div>
-              <h2 class="text-lg font-black text-[#2B593B] mt-1">${escapeHTML(rec.creatureName)}</h2>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[11px] font-bold text-[#8A7F72]">${formatDateJP(rec.createdAt)}</div>
-              <button
-                type="button"
-                data-delete-id="${escapeHTML(rec.id)}"
-                class="mt-1 text-[11px] font-bold text-[#B06A62] hover:text-[#C0392B] underline"
-              >
-                けす
-              </button>
-            </div>
-          </div>
-          ${photoBlock}
-          ${stampBadges ? `<div class="flex flex-wrap gap-1.5">${stampBadges}</div>` : ''}
-          ${noteBlock}
-        `;
-
-        card.querySelector('[data-delete-id]').addEventListener('click', () => {
-          const ok = confirm('この きろくを けしても いいですか？');
-          if (!ok) return;
-          records = records.filter((item) => item.id !== rec.id);
-          saveData();
-          updateHeaderCount();
-          updateSelectedCreatureMeta();
-          renderRecords();
-          showToast('きろくを けしました');
-        });
-
-        el.recordsList.appendChild(card);
-      });
-    }
-
-    el.navRecordBtn.addEventListener('click', () => switchTab('record'));
-    el.navZukanBtn.addEventListener('click', () => switchTab('zukan'));
-    el.goRecordFromEmptyBtn.addEventListener('click', () => switchTab('record'));
-    el.creatureSelect.addEventListener('change', updateSelectedCreatureMeta);
-
-    el.toggleAddCreatureBtn.addEventListener('click', () => {
-      el.addCreaturePanel.classList.toggle('hidden');
-      if (!el.addCreaturePanel.classList.contains('hidden')) {
-        el.newCreatureName.focus();
-      }
-    });
-
-    el.cancelCreatureBtn.addEventListener('click', () => {
-      el.addCreaturePanel.classList.add('hidden');
-      el.newCreatureName.value = '';
-    });
-
-    el.saveCreatureBtn.addEventListener('click', () => {
-      const name = el.newCreatureName.value.trim();
-      if (!name) {
-        showToast('なまえを いれてね');
-        el.newCreatureName.focus();
-        return;
-      }
-      const newCreature = {
-        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        zukanNumber: getNextCreatureNumber(),
-        name,
-        categoryId: selectedNewCategory
-      };
-      creatures.push(newCreature);
-      saveData();
-      renderCreatureSelect(newCreature.id);
-      el.newCreatureName.value = '';
-      el.addCreaturePanel.classList.add('hidden');
-      showToast(`${formatZukanNumber(newCreature.zukanNumber)}「${name}」を とうろくしたよ！`);
-    });
-
-    el.photoDropArea.addEventListener('click', (e) => {
-      if (e.target.closest('#changePhotoBtn') || e.target.closest('#removePhotoBtn')) return;
-      el.photoInput.click();
-    });
-
-    el.changePhotoBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      el.photoInput.click();
-    });
-
-    el.removePhotoBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      clearPhoto();
-    });
-
-    el.photoInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      handlePhotoFile(file);
-    });
-
-    el.noteInput.addEventListener('input', () => {
-      el.noteCharCount.textContent = String(el.noteInput.value.length);
-    });
-
-    el.saveRecordBtn.addEventListener('click', () => {
-      const creature = creatures.find((c) => c.id === el.creatureSelect.value);
-      if (!creature) {
-        showToast('いきもの・しょくぶつを えらんでね');
-        return;
-      }
-      const note = el.noteInput.value.trim();
-      if (!currentPhotoDataUrl && selectedStamps.size === 0 && !note) {
-        showToast('しゃしんか スタンプか メモを 1つ えらんでね');
-        return;
-      }
-
-      const newRecord = {
-        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        creatureId: creature.id,
-        zukanNumber: creature.zukanNumber,
-        creatureName: creature.name,
-        creatureCategory: creature.categoryId,
-        photo: currentPhotoDataUrl,
-        stamps: Array.from(selectedStamps),
-        note,
-        createdAt: new Date().toISOString()
-      };
-
-      records.unshift(newRecord);
-      saveData();
-      updateHeaderCount();
-      updateSelectedCreatureMeta();
-
-      selectedStamps.clear();
-      el.noteInput.value = '';
-      el.noteCharCount.textContent = '0';
-      clearPhoto();
-      renderStamps();
-
-      showToast(`${formatZukanNumber(creature.zukanNumber)}「${creature.name}」の きろくを ほぞんしたよ！`);
-    });
-
-    loadData();
-    updateHeaderCount();
-    renderCreatureSelect();
-    renderCategoryPicker();
-    renderStamps();
-  </script>
-</body>
-</html>
+    function getCategoryInfo(categor
